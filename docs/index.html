@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevKernel · Architecture Explorer</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--line:#2c3a6b;--t:#e6ebff;--m:#8b96c2;--a:#7aa2ff;--b:#5eead4;--g:#f472b6;--h:#34d399;--r:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:40px 24px 8px;max-width:1180px;margin:auto}
+h1{margin:0;font-size:32px}h2{font-size:20px;margin:0 0 12px}
+.sub{color:var(--m)}
+main{max-width:1180px;margin:auto;padding:16px 24px 64px;display:grid;gap:24px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:grid;grid-template-columns:1fr 320px;gap:20px}
+@media(max-width:860px){.row{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}
+.node{cursor:grab}.node rect{stroke-width:1.5;rx:10}
+.node text{fill:var(--t);font:12px ui-monospace,Menlo,monospace;pointer-events:none}
+.edge{stroke:var(--line);stroke-width:1.6;fill:none}
+.edge.hot{stroke:var(--b);stroke-width:2.6}
+.node.dim{opacity:.3}.edge.dim{opacity:.15}
+#info{background:#0e1530;border:1px solid var(--line);border-radius:10px;padding:16px;min-height:220px}
+#info h3{margin:0 0 6px;font-size:17px}#info .k{font:11px ui-monospace,monospace;color:var(--b);text-transform:uppercase;letter-spacing:.08em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--m);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.phases button{background:#0e1530;color:var(--t);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:600 13px ui-monospace,monospace;cursor:pointer}
+.phases button.on{background:var(--a);color:#0b1020;border-color:var(--a)}
+.phases button.stop{border-color:var(--g)}
+#phase{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#phase div{background:#0e1530;border:1px solid var(--line);border-radius:10px;padding:12px}
+#phase b{display:block;font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+@media(max-width:700px){#phase{grid-template-columns:1fr}}
+.sim{display:grid;gap:10px}
+.sim label{font-size:13px;color:var(--m)}
+.sim input{width:100%;background:#0e1530;border:1px solid var(--line);color:var(--t);border-radius:8px;padding:10px 12px;font:14px ui-monospace,monospace}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:none;border:1px dashed var(--line);color:var(--m);border-radius:20px;padding:4px 10px;font:12px ui-monospace,monospace;cursor:pointer}
+.toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--m)}
+#verdict{border-radius:10px;padding:14px;font:14px ui-monospace,monospace;border:1px solid var(--line)}
+.allow{background:#0f2a20;border-color:var(--h)!important}.ask{background:#2b2410;border-color:#f59e0b!important}.deny{background:#2c1012;border-color:var(--r)!important}
+footer{text-align:center;color:var(--m);font-size:13px;padding-bottom:40px}
+a{color:var(--a)}
+</style>
+</head>
+<body>
+<header>
+  <h1>DevKernel · Architecture Explorer</h1>
+  <p class="sub">An engineering control system for AI coding agents. Explore the components, walk through the lifecycle, and try the governance gate.</p>
+</header>
+<main>
+
+<section>
+  <h2>1 · System graph</h2>
+  <div class="row">
+    <div>
+      <svg id="g" viewBox="0 0 820 470" role="img" aria-label="DevKernel component graph"></svg>
+      <div class="legend">
+        <span><i style="background:#34d399"></i>Human</span><span><i style="background:#7aa2ff"></i>Hooks (enforced)</span>
+        <span><i style="background:#a78bfa"></i>Skills / agents</span><span><i style="background:#5eead4"></i>Knowledge</span>
+        <span><i style="background:#f472b6"></i>Governance</span>
+      </div>
+    </div>
+    <div id="info"><span class="k">Click a node</span><h3>DevKernel</h3><p class="sub">Select any component to see what it does and how it connects. You can drag nodes too.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Lifecycle F0–F8</h2>
+  <div class="phases" id="pb"></div>
+  <div id="phase"></div>
+</section>
+
+<section>
+  <h2>3 · Gate simulator</h2>
+  <p class="sub" style="margin-top:0">A simplified model of the PreToolUse policy. Type a tool action the agent is about to run and see the decision. (Illustrative only; the real gate has more coverage.)</p>
+  <div class="sim">
+    <label for="cmd">Agent action</label>
+    <input id="cmd" value="Edit src/orders/service.ts" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="toggle"><input type="checkbox" id="appr"><label for="appr">Person has written <code>aprobar plan</code> (valid, matching fingerprint)</label></div>
+    <div id="verdict"></div>
+  </div>
+</section>
+
+</main>
+<footer>Designed and built by <a href="https://github.com/Alefm20">Alejandro Forcelledo</a> · <a href="https://github.com/Alefm20/devkernel-architecture">Repository</a></footer>
+
+<script>
+const C={human:'#34d399',hook:'#7aa2ff',skill:'#a78bfa',kg:'#5eead4',gov:'#f472b6'};
+const N=[
+ {id:'person',l:'Person',c:'human',x:70,y:235,d:'The only authority. Approves spec, design, plan, slice and close with explicit phrases at the start of a message. "ok" or "sí" approve nothing.'},
+ {id:'ups',l:'Prompt hook',c:'hook',x:230,y:120,d:'UserPromptSubmit. Classifies every message (type × domain), injects project state and the suggested route, and is the only writer of the approval channel, because it sees the real user message.'},
+ {id:'session',l:'Session hook',c:'hook',x:230,y:40,d:'SessionStart / SubagentStart. Injects the router and KG state at the start of a session and into every subagent.'},
+ {id:'router',l:'Router skill',c:'skill',x:410,y:60,d:'F0 entry protocol. Confirms or corrects the hook suggestion and loads the work-type and domain skills for the route.'},
+ {id:'modes',l:'18 work-type skills',c:'skill',x:590,y:40,d:'bug · feature · change · refactor · migration · incident · review · security · optimization · maintenance · documentation · greenfield · existing · investigation · continuation · trivial (Fast Path) · test-security · meta. Each one declares its phases.'},
+ {id:'domains',l:'9 domain skills',c:'skill',x:590,y:120,d:'api · database · frontend · ui-ux · security · testing · devops · backend · architecture. They add domain checks to any plan.'},
+ {id:'agent',l:'Agent',c:'skill',x:410,y:235,d:'The coding agent. It follows F0–F8: knowledge first, real code with file:line, questions, design, impact, plan, then STOP.'},
+ {id:'sub',l:'Subagents',c:'skill',x:590,y:235,d:'implementer + reviewer. One slice per subagent with a clean-context review against the brief and the approved plan. Only used with an explicit yes.'},
+ {id:'gate',l:'Gate R0–R9',c:'gov',x:410,y:370,d:'PreToolUse hook. Every tool call passes a JSON policy: deny / ask / allow. It blocks code writes without a valid approval, protects secrets, and asks before destructive commands.'},
+ {id:'store',l:'Signed approvals',c:'gov',x:230,y:370,d:'Stored outside the project, HMAC-SHA256 with a local 0600 key, bound to the project and the plan fingerprint, with expiry. The agent cannot read or write it.'},
+ {id:'audit',l:'audit.log',c:'gov',x:230,y:450,d:'JSONL log of every approval, revocation, ask and deny, with secrets redacted. It lets you reconstruct who approved what and what was blocked.'},
+ {id:'tools',l:'Tools',c:'hook',x:590,y:370,d:'Edit, Write, Bash, MCP… They run only after the gate allows them.'},
+ {id:'post',l:'Freshness hook',c:'hook',x:760,y:300,d:'PostToolUse. Records which files were edited so the KG can detect drift between the graph and the code.'},
+ {id:'kg',l:'Project KG',c:'kg',x:760,y:160,d:'Memory across sessions: nodes with epistemic status and sources, stack packs for extraction, and queries such as context, locate, feature, impact and cites. The agent asks the graph before it searches the code.'},
+];
+const E=[['person','ups'],['ups','agent'],['session','agent'],['ups','store'],['agent','router'],['router','modes'],['router','domains'],['agent','kg'],['agent','sub'],['agent','gate'],['sub','gate'],['gate','store'],['gate','audit'],['gate','tools'],['gate','person'],['tools','post'],['post','kg'],['domains','kg']];
+const svg=document.getElementById('g'),NS='http://www.w3.org/2000/svg',W=118,H=38;
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const eg=el('g',{}),ng=el('g',{});svg.append(eg,ng);
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+E.forEach(e=>{e.p=el('path',{class:'edge'});eg.append(e.p)});
+function draw(){E.forEach(e=>{const a=byId[e[0]],b=byId[e[1]];const mx=(a.x+b.x)/2;e.p.setAttribute('d',`M${a.x} ${a.y} C${mx} ${a.y},${mx} ${b.y},${b.x} ${b.y}`)});N.forEach(n=>n.g.setAttribute('transform',`translate(${n.x-W/2},${n.y-H/2})`))}
+N.forEach(n=>{n.g=el('g',{class:'node',tabindex:0});const r=el('rect',{width:W,height:H,fill:'#0e1530',stroke:C[n.c]});const t=el('text',{x:W/2,y:H/2+4,'text-anchor':'middle'});t.textContent=n.l;n.g.append(r,t);ng.append(n.g);
+ n.g.addEventListener('click',()=>select(n));n.g.addEventListener('keydown',ev=>{if(ev.key==='Enter')select(n)});
+ let drag=null;n.g.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,nx:n.x,ny:n.y};n.g.setPointerCapture(ev.pointerId)});
+ n.g.addEventListener('pointermove',ev=>{if(!drag)return;const s=820/svg.clientWidth;n.x=drag.nx+(ev.clientX-drag.x)*s;n.y=drag.ny+(ev.clientY-drag.y)*s;draw()});
+ n.g.addEventListener('pointerup',()=>drag=null)});
+function select(n){const nb=new Set([n.id]);E.forEach(e=>{const on=e.includes(n.id);e.p.classList.toggle('hot',on);e.p.classList.toggle('dim',!on);if(on)e.forEach(x=>nb.add(x))});
+ N.forEach(m=>m.g.classList.toggle('dim',!nb.has(m.id)));
+ const links=[...nb].filter(x=>x!==n.id).map(x=>byId[x].l).join(' · ');
+ document.getElementById('info').innerHTML=`<span class="k" style="color:${C[n.c]}">${{human:'Human',hook:'Hook / enforced',skill:'Skill / agent',kg:'Knowledge',gov:'Governance'}[n.c]}</span><h3>${n.l}</h3><p>${n.d}</p><p class="sub"><b>Connected to:</b> ${links}</p>`}
+draw();
+
+const P=[
+ ['F0','Classify','Decide type × domains without tools. Open with the route.','Route','The request is ambiguous: ask one question.'],
+ ['F1','Knowledge','Query the Project KG: context, feature, locate. Find pieces and who uses them.','Candidate pieces','—'],
+ ['F2','Real code','Open the central piece, its dependencies and one consumer per variant. If the KG differs from the code, the code wins (drift).','Facts with file:line','You have not read the code you are about to claim.'],
+ ['F3','Brief & questions','Write the brief. Ask only what the code cannot answer and what changes the design.','Brief with the person\'s decisions','A design-changing assumption is unconfirmed and not marked HYPOTHESIS.'],
+ ['F4','Diagnosis / design','Bug: root cause. Feature: design + acceptance criteria. Separate CONFIRMED from HYPOTHESIS.','aprobar diseño','The root cause is still a hypothesis.'],
+ ['F5','Impact','An impact card for every shared piece; the KG supplies the data.','Impact cards','A shared piece has no card.'],
+ ['F6','Plan → STOP','Plan with "This plan covers": files, commands, deps, data, git. Choose the execution mode. Then stop.','aprobar plan','No approval, or no execution mode chosen.'],
+ ['F7','Implement & verify','Slice by slice: implement, test, build, lint, typecheck. Commit per the approved policy.','Verified changes','A check fails or something outside the plan appears: stop and re-propose.'],
+ ['F8','Close','Update the KG, docs and decisions; check the Definition of Done; confirm merge, push or PR.','aprobar cierre','DoD incomplete.'],
+];
+const pb=document.getElementById('pb');
+P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];if(p[0]==='F6')b.classList.add('stop');b.onclick=()=>showP(i);pb.append(b)});
+function showP(i){[...pb.children].forEach((b,j)=>b.classList.toggle('on',j===i));const p=P[i];
+ document.getElementById('phase').innerHTML=`<div><b>${p[0]} · ${p[1]}</b>${p[2]}</div><div><b>Exits with</b>${p[3]}</div><div><b>Do not advance if</b>${p[4]}</div>`}
+showP(0);
+
+const R=[
+ [/devkernel\/|\.config\/devkernel|approvals\.json/i,'deny','R0','The approval channel is off-limits to every agent tool.'],
+ [/state set approvals/i,'deny','R3','The agent cannot register its own approvals.'],
+ [/(^|\s|\/)\.env(?!\.(example|sample))|id_rsa|\.pem\b|\.aws\/|\.ssh\//i,'ask','R1','Secret material: the person must confirm.'],
+ [/git push.*(-f|--force)/i,'ask','R2','Force push rewrites remote history.'],
+ [/reset --hard|git clean -\w*f|rm -rf [\/~*.]|drop (table|database)|curl[^|]*\|\s*sh|npm publish|migrate:fresh|gh pr merge|git push/i,'ask','R2','Destructive or out-of-repo effect: the person must confirm.'],
+ [/graph\.json|index\.md|\.state\//i,'deny','R4','KG derived state is regenerated by tools, never edited by hand.'],
+ [/^grep\s+\S+\s*$/i,'ask','R9','Blind repo-wide search without an indexed KG.'],
+];
+const CODE=/^(edit|write|multiedit)\s+\S+\.(ts|tsx|js|jsx|py|php|vue|go|rs|java|sql|rb)$|sed -i|>\s*\S+\.(ts|js|py|php)|package\.json|dockerfile|\.github\/workflows|migrations?\//i;
+function judge(){const c=document.getElementById('cmd').value.trim(),ok=document.getElementById('appr').checked,v=document.getElementById('verdict');
+ let r=R.find(x=>x[0].test(c));
+ if(!r&&CODE.test(c))r=ok?['','allow','R6','Approved plan with matching fingerprint: allowed and written to audit.log.']:['','deny','R6','Writing project code without a valid "aprobar plan" is blocked.'];
+ if(!r)r=['','allow','—','Read-only or non-code action: allowed.'];
+ v.className=r[1];v.innerHTML=`<b>${r[1].toUpperCase()}</b> · ${r[2]}<br><span style="color:var(--m)">${r[3]}</span>`}
+['Edit src/orders/service.ts','cat .env','git push --force','rm -rf ~','Write docs/notes.md','Edit .devkernel/graph.json','cat ~/.config/devkernel/approvals.json','npm publish','grep TODO'].forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{document.getElementById('cmd').value=s;judge()};document.getElementById('chips').append(b)});
+document.getElementById('cmd').oninput=judge;document.getElementById('appr').onchange=judge;judge();
+</script>
+</body>
+</html>
